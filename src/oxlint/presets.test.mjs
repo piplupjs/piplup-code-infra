@@ -112,6 +112,24 @@ describe('oxlint presets', () => {
     }
   }, 120_000);
 
+  it('for Node.js, keep the sorting rules and leave out browser and React code', () => {
+    const config = combine(presets.recommended, presets.node);
+    expect(oxlintRules(config, 'src/a.ts')).toEqual(
+      expect.objectContaining({ 'perfectionist/sort-objects': expect.anything() }),
+    );
+    const enabled = Object.keys(oxlintRules(config, 'src/a.tsx'));
+    expect(
+      enabled.filter((rule) =>
+        /^(react|react-js|react-hooks-js|jsx-a11y|jsx-a11y-js|compat)\//.test(rule),
+      ),
+    ).toEqual([]);
+    expect(enabled).not.toContain('import/extensions');
+    expect(enabled).not.toContain('import-js/order');
+    // The last override for every file wins: the Node preset's, after `recommended`'s.
+    const everyFile = config.overrides?.filter((override) => override.files.includes('**/*'));
+    expect(everyFile?.at(-1)?.globals?.window).toBe('off');
+  });
+
   it('skip node_modules, like ESLint, in a project without a .gitignore', async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'oxlint-presets-ignores-'));
     try {
@@ -182,6 +200,8 @@ describe('oxlint presets, compared with their ESLint configs', () => {
     ['recommended', 'test'],
     ['recommended', 'spec'],
     ['recommended', 'docs'],
+    ['recommended', 'node'],
+    ['recommended', 'node', 'test'],
     ['recommended', 'reactCompiler', 'test', 'spec', 'docs'],
   ];
 

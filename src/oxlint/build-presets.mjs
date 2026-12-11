@@ -22,6 +22,7 @@ const OXLINT_DIRECTORY = fileURLToPath(new URL('.', import.meta.url));
  */
 export const PRESET_SOURCES = {
   docs: [{ extends: [docsConfigs.docs], files: [`docs/**/*${EXTENSION_TS}`] }],
+  node: configs.node,
   reactCompiler: configs.reactCompiler,
   recommended: [],
   spec: configs.spec,
@@ -31,6 +32,7 @@ export const PRESET_SOURCES = {
 /** The file each preset is written to, in ./presets. */
 export const PRESET_FILES = {
   docs: 'docs.json',
+  node: 'node.json',
   reactCompiler: 'react-compiler.json',
   recommended: 'recommended.json',
   spec: 'spec.json',
@@ -70,22 +72,72 @@ function changes(base, next, off) {
 }
 
 /**
+ * Overrides of `base` that `full` changes or drops, set right: one override for the same files
+ * after them, with each of their rules as `full` has it for those files. oxlint can only add
+ * overrides through `extends`, but a later one wins. `full` drops an override of `base` when its
+ * own top-level rules make it redundant, for example when it turns off a rule `base` sets only
+ * for some files.
+ * @param {OxlintConfig} base
+ * @param {OxlintConfig} full
+ * @returns {{ fixes: OxlintConfig['overrides'], added: OxlintConfig['overrides'] }}
+ */
+function overrideChanges(base, full) {
+  /** @param {OxlintConfig['overrides'][number]} override */
+  const target = (override) => JSON.stringify([override.files, override.excludeFiles ?? []]);
+  const fullByTarget = new Map(full.overrides.map((override) => [target(override), override]));
+  const baseTargets = new Set(base.overrides.map(target));
+  /** @type {OxlintConfig['overrides']} */
+  const fixes = [];
+  for (const override of base.overrides) {
+    const now = fullByTarget.get(target(override));
+    if (now && same(now, override)) {
+      continue;
+    }
+    /** @type {Record<string, import('eslint').Linter.RuleEntry>} */
+    const rules = {};
+    const names = new Set([...Object.keys(override.rules ?? {}), ...Object.keys(now?.rules ?? {})]);
+    for (const rule of names) {
+      const value = now?.rules?.[rule] ?? full.rules[rule] ?? 'off';
+      if (!same(value, override.rules?.[rule] ?? base.rules[rule])) {
+        rules[rule] = value;
+      }
+    }
+    /** @type {OxlintConfig['globals']} */
+    const globals = {};
+    const globalNames = new Set([
+      ...Object.keys(override.globals ?? {}),
+      ...Object.keys(now?.globals ?? {}),
+    ]);
+    for (const global of globalNames) {
+      const value = now?.globals?.[global] ?? full.globals[global] ?? 'off';
+      if (value !== (override.globals?.[global] ?? base.globals[global])) {
+        globals[global] = value;
+      }
+    }
+    if (Object.keys(rules).length > 0 || Object.keys(globals).length > 0) {
+      fixes.push({
+        files: override.files,
+        ...(override.excludeFiles ? { excludeFiles: override.excludeFiles } : {}),
+        ...(Object.keys(globals).length > 0 ? { globals } : {}),
+        ...(Object.keys(rules).length > 0 ? { rules } : {}),
+      });
+    }
+  }
+  const added = full.overrides.filter((override) => !baseTargets.has(target(override)));
+  return { added, fixes };
+}
+
+/**
  * What `full` adds to `base`, as a config that `extends` can put after `base`. oxlint merges the
  * top-level fields of extended configs, later ones winning, and applies all their overrides in
- * order, so `full` must keep `base`'s overrides and add its own after them.
- * @param {string} name
+ * order, so the preset keeps `base`'s overrides: it sets right the ones `full` changes, then adds
+ * its own.
  * @param {OxlintConfig} base
  * @param {OxlintConfig} full
  * @returns {Preset}
  */
-function presetOf(name, base, full) {
-  const kept = full.overrides.slice(0, base.overrides.length);
-  if (!same(kept, base.overrides)) {
-    throw new Error(
-      `@piplup/code-infra: the "${name}" preset changes overrides of "recommended", which oxlint's ` +
-        '`extends` can only add to.',
-    );
-  }
+function presetOf(base, full) {
+  const { added, fixes } = overrideChanges(base, full);
   const rules = changes(
     base.rules,
     full.rules,
@@ -100,7 +152,7 @@ function presetOf(name, base, full) {
   const basePluginNames = new Set(base.jsPlugins.map((plugin) => plugin.name));
   const plugins = full.plugins.filter((plugin) => !base.plugins.includes(plugin));
   const jsPlugins = full.jsPlugins.filter((plugin) => !basePluginNames.has(plugin.name));
-  const overrides = full.overrides.slice(base.overrides.length);
+  const overrides = [...fixes, ...added];
   return {
     ...(plugins.length > 0 ? { plugins } : {}),
     ...(jsPlugins.length > 0 ? { jsPlugins } : {}),
@@ -189,7 +241,7 @@ export async function buildPresets() {
       name === 'recommended'
         ? base
         : // eslint-disable-next-line no-await-in-loop -- one ESLint instance at a time
-          presetOf(name, base, await translate(source));
+          presetOf(base, await translate(source));
   }
   return Object.fromEntries(
     Object.entries(presets).map(([name, preset]) => [

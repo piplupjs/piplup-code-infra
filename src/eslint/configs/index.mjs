@@ -12,6 +12,7 @@ import { config as javascript } from './javascript.mjs';
 import { config as json } from './json.mjs';
 import { config as jsxA11y } from './jsx-a11y.mjs';
 import { config as markdown } from './markdown.mjs';
+import { createNodeConfig } from './node.mjs';
 import { config as packageJson } from './package-json.mjs';
 import { config as perfectionist } from './perfectionist.mjs';
 import { config as reactCompiler } from './react-compiler.mjs';
@@ -121,6 +122,13 @@ export const configs = {
   json,
   jsxA11y,
   markdown,
+  /**
+   * For a Node.js project, after `recommended`: turns off its browser compatibility, React and
+   * accessibility rules, import order and the extension rule, and the browser globals. Not part of
+   * `recommended`.
+   * @type {import('eslint').Linter.Config[]}
+   */
+  node: createNodeConfig(recommendedConfigs),
   packageJson,
   perfectionist,
   prettier,

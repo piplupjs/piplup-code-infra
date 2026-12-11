@@ -80,6 +80,14 @@ export const presets = {
   get docs() {
     return preset('docs', 'docs.json');
   },
+  /**
+   * For a Node.js project, as `configs.node` changes `recommended`: no browser compatibility, React
+   * or accessibility rules, no browser globals, and import order and extensions left to the
+   * project. The sorting rules stay.
+   */
+  get node() {
+    return preset('node', 'node.json');
+  },
   /** React Compiler's rule, as `configs.reactCompiler` adds it. */
   get reactCompiler() {
     return preset('reactCompiler', 'react-compiler.json');

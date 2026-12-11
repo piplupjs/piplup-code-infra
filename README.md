@@ -44,7 +44,8 @@ export default defineConfig(
 ```
 
 - `configs.recommended` holds every config below except `reactCompiler`, `test` and `spec`. Each config can also be used on its own: it sets its own `files` and registers the plugins it needs. To leave one out, list the ones you want instead of `configs.recommended`.
-- The configs are `base`, `compat`, `imports`, `javascript`, `json`, `jsxA11y`, `markdown`, `packageJson`, `perfectionist`, `prettier`, `react`, `reactCompiler`, `spec` (for `*.spec.*` files), `test` (Vitest and Testing Library, with no `files`, so scope it to your tests) and `typescript`. Every config object is named `piplup/…`, which the ESLint config inspector shows.
+- The configs are `base`, `compat`, `imports`, `javascript`, `json`, `jsxA11y`, `markdown`, `node`, `packageJson`, `perfectionist`, `prettier`, `react`, `reactCompiler`, `spec` (for `*.spec.*` files), `test` (Vitest and Testing Library, with no `files`, so scope it to your tests) and `typescript`. Every config object is named `piplup/…`, which the ESLint config inspector shows.
+- For a Node.js project with no browser or React code, add `configs.node` after `configs.recommended`. It turns off the browser compatibility, React and accessibility rules and the browser globals, so `no-undef` reports `window`. It also turns off `import/order` and `import/extensions`, for the project to set: Node.js needs the extension in a relative import of an ES module, which a bundled app leaves out. The sorting rules of `perfectionist` stay.
 - `ignores(dir)` ignores the files in `.gitignore` and `.lintignore`. `nodeSupport(dir)` checks the sources of the `packages*/*` packages that declare `engines.node` for syntax and APIs those Node.js versions don't support.
 - The configs are also on the default export, the `piplup` plugin, for `extends: ['piplup/recommended']` in a config object that registers it as `plugins: { piplup }`.
 - To allow inline `type` imports, turn off `@typescript-eslint/consistent-type-imports` and `import/consistent-type-specifier-style`.
@@ -126,7 +127,19 @@ export default combine(presets.recommended, presets.test, {
 });
 ```
 
-- `presets.recommended` has the JavaScript and TypeScript rules of `configs.recommended`. The others add to it, so list them after it: `reactCompiler`, `test` for `*.test.*` files, `spec` for `*.spec.*` files, and `docs` for a Next.js app in `docs`.
+- `presets.recommended` has the JavaScript and TypeScript rules of `configs.recommended`. The others add to it, so list them after it: `reactCompiler`, `test` for `*.test.*` files, `spec` for `*.spec.*` files, `docs` for a Next.js app in `docs`, and `node` for a Node.js project, as `configs.node` changes `recommended`.
+- A Node.js project's `oxlint.config.ts`, which names its files' extensions in relative imports:
+
+  ```ts
+  import { combine, presets, rules } from '@piplup/code-infra/oxlint';
+
+  export default combine(presets.recommended, presets.node, presets.test, {
+    rules: rules({
+      'import/extensions': ['error', 'always', { ignorePackages: true }],
+    }),
+  });
+  ```
+
 - `combine()` merges the presets and your config into one, with later configs winning, as in an ESLint flat config. A rule you set at the top level applies to every file, including the files a preset has its own rules for, like test files. Use `combine()` rather than oxlint's `extends`, which drops the `settings` and `options` of the configs it extends, such as the React version, the browsers for `compat/compat` and type-aware linting.
 - `rules()` takes rules by their ESLint names and gives them the names the presets use in oxlint: oxlint's own name for a rule it implements, like `no-unused-vars` for `@typescript-eslint/no-unused-vars`, and the plugin's `-js` name for a rule it runs from an ESLint plugin, like `react-js/prop-types`.
 - The React version and type-aware linting are set when the config loads.

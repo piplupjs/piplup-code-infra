@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+- `configs.node` and `presets.node`, for a Node.js project with no browser or React code. Listed after `recommended`, they turn off its browser compatibility, React and accessibility rules and its browser globals, and leave `import/order` and `import/extensions` to the project, since Node.js needs the extension in a relative import of an ES module. The sorting rules stay.
+- A preset can now turn off a rule that `recommended` sets only for some files. The preset build stopped with "changes overrides of recommended" when a preset's rules made one of `recommended`'s overrides redundant; the preset now ends with an override for those files that sets their rules as the preset has them.
+
 ## 2.0.3
 
 ### Fixes
