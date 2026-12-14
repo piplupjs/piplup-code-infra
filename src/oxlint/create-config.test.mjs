@@ -20,7 +20,8 @@ import {
   oxlintRules,
 } from '../utils/oxlint-parity.mjs';
 
-import { createOxlintConfig, expandGlob, routeRule } from './create-config.mjs';
+import { createOxlintConfig, expandGlob } from './create-config.mjs';
+import { routeRule } from './rule-map.mjs';
 
 /** @typedef {Parameters<typeof defineConfig>[number]} ConfigWithExtends */
 

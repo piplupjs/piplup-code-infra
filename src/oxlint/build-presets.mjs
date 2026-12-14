@@ -9,7 +9,7 @@ import { configs } from '../eslint/index.mjs';
 import { translateConfig } from './create-config.mjs';
 
 /**
- * @typedef {import('./create-config.mjs').OxlintConfig} OxlintConfig
+ * @typedef {import('./finalize-config.mjs').OxlintConfig} OxlintConfig
  * @typedef {Partial<OxlintConfig>} Preset
  */
 

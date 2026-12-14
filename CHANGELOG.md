@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- `presets`, `combine` and `rules` from `@piplup/code-infra/oxlint` no longer need ESLint installed. The module they share with `createOxlintConfig` imported ESLint, so importing `@piplup/code-infra/oxlint` failed with `Cannot find package 'eslint'` in a project without it, although `eslint` is an optional peer. ESLint now loads only when `createOxlintConfig` is called.
+
 ## 2.1.0
 
 ### Features

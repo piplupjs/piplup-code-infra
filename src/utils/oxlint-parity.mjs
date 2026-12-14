@@ -7,10 +7,10 @@ import * as path from 'node:path';
 
 import { minimatch } from 'minimatch';
 
-import { DROP_OPTIONS, routeRule } from '../oxlint/create-config.mjs';
+import { DROP_OPTIONS, routeRule } from '../oxlint/rule-map.mjs';
 
 /**
- * @typedef {Partial<import('../oxlint/create-config.mjs').OxlintConfig>} OxlintConfig
+ * @typedef {Partial<import('../oxlint/finalize-config.mjs').OxlintConfig>} OxlintConfig
  */
 
 const require = createRequire(import.meta.url);

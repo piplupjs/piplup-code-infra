@@ -1,5 +1,5 @@
 /**
- * @typedef {Partial<import('./create-config.mjs').OxlintConfig> & Record<string, unknown>} Config
+ * @typedef {Partial<import('./finalize-config.mjs').OxlintConfig> & Record<string, unknown>} Config
  */
 
 /**
