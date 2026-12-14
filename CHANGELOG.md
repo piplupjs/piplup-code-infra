@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Documentation
+
+- The README says which tools each part needs, and that linting with the oxlint presets needs `eslint` installed. 3.0.0's notes said the presets no longer needed it; only loading them doesn't.
+
 ## 3.0.0
 
 ### Breaking changes
@@ -8,7 +14,7 @@
 
 ### Fixes
 
-- `presets`, `combine` and `rules` from `@piplup/code-infra/oxlint` no longer need ESLint installed. The entry exported `createOxlintConfig`, whose module imports ESLint, so importing `@piplup/code-infra/oxlint` failed with `Cannot find package 'eslint'` in a project without it, although `eslint` is an optional peer. The presets' own code now lives apart from it too: the rule map in `rule-map.mjs`, and `finalizeConfig` in `finalize-config.mjs`.
+- Loading `presets`, `combine` and `rules` from `@piplup/code-infra/oxlint` no longer needs ESLint installed. Linting with the presets still does: oxlint runs many of their rules from ESLint plugins, which load ESLint. The entry exported `createOxlintConfig`, whose module imports ESLint, so importing `@piplup/code-infra/oxlint` failed with `Cannot find package 'eslint'` in a project without it, although `eslint` is an optional peer. The presets' own code now lives apart from it too: the rule map in `rule-map.mjs`, and `finalizeConfig` in `finalize-config.mjs`.
 
 ## 2.1.0
 

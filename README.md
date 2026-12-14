@@ -8,6 +8,13 @@ Shared linting and formatting configuration for Piplup projects: ESLint, Prettie
 pnpm add -D @piplup/code-infra
 ```
 
+Install the tools you use beside it; each is an optional peer:
+
+- `eslint` for the ESLint configs, and for linting with the oxlint presets (see below).
+- `oxlint` for the oxlint presets, `oxfmt` for the oxfmt config.
+- `prettier` for the Prettier config, `stylelint` for the Stylelint config.
+- `@next/eslint-plugin-next` for `configs.docs`.
+
 | Entry point                        | What it provides                                                                                          |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `@piplup/code-infra/eslint`        | `configs` (JS/TS, React, JSON, `package.json`, Markdown/MDX, tests), `ignores`, `nodeSupport`, the plugin |
@@ -114,7 +121,7 @@ oxlint and oxfmt can replace ESLint and Prettier for JavaScript and TypeScript. 
 
 ### oxlint presets
 
-The presets need no ESLint config, so they load fast. `oxlint.config.ts`:
+The presets need no ESLint config, so they load fast. They do need `eslint` installed: many of their rules come from ESLint plugins, such as the piplup rules and `perfectionist`, which oxlint runs through `jsPlugins`, and those plugins load ESLint when oxlint lints. `oxlint.config.ts`:
 
 ```ts
 import { combine, presets, rules } from '@piplup/code-infra/oxlint';
@@ -157,7 +164,7 @@ import eslintConfig from './eslint.config.mjs';
 export default await createOxlintConfig(eslintConfig, { baseDirectory: import.meta.dirname });
 ```
 
-`createOxlintConfig` takes an ESLint config, anything `defineConfig` takes, and builds an oxlint config with the same rules, options and globals for each file. It loads ESLint and its plugins, so it starts slower than the presets, and needs `eslint` installed; it has its own entry so that the presets, `combine` and `rules` don't.
+`createOxlintConfig` takes an ESLint config, anything `defineConfig` takes, and builds an oxlint config with the same rules, options and globals for each file. It loads ESLint and its plugins, so it starts slower than the presets, and it has its own entry so that loading the presets, `combine` and `rules` doesn't load ESLint.
 
 - Each ESLint config object for some of the files becomes an oxlint override, from its `files` and `ignores`. The global `ignores` become `ignorePatterns`, along with `node_modules` and `.git`, which ESLint always ignores. oxlint reads those patterns relative to the config file, so keep `oxlint.config.ts` in `baseDirectory`, next to `eslint.config.mjs`.
 - It asks ESLint about the repository's files, and about made-up files for each override. A file the overrides can't describe gets an override that lists it, for example when a config's `files` is a function. Files added later aren't in that list, so build the config again.
