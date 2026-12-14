@@ -1,4 +1,4 @@
-import { DROP_OPTIONS, routeRule } from './create-config.mjs';
+import { DROP_OPTIONS, routeRule } from './rule-map.mjs';
 
 /**
  * Renames ESLint rules to the names the presets and `createOxlintConfig` give them in oxlint, so a

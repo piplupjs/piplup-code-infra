@@ -26,6 +26,10 @@
       "types": "./build/oxlint/index.d.mts",
       "default": "./src/oxlint/index.mjs"
     },
+    "./oxlint/eslint": {
+      "types": "./build/oxlint/eslint.d.mts",
+      "default": "./src/oxlint/eslint.mjs"
+    },
     "./prettier": {
       "types": "./build/prettier.d.mts",
       "default": "./src/prettier.mjs"

@@ -3,10 +3,10 @@ import { fileURLToPath } from 'node:url';
 
 import { TYPESCRIPT_RESOLVER } from '../eslint/import-resolver.mjs';
 
-import { finalizeConfig } from './create-config.mjs';
+import { finalizeConfig } from './finalize-config.mjs';
 
 /**
- * @typedef {Partial<import('./create-config.mjs').OxlintConfig>} Preset
+ * @typedef {Partial<import('./finalize-config.mjs').OxlintConfig>} Preset
  */
 
 /**

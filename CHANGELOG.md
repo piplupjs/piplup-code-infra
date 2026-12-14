@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Breaking changes
+
+- `createOxlintConfig` moves from `@piplup/code-infra/oxlint` to `@piplup/code-infra/oxlint/eslint`. Change the import; the function is the same.
+
+### Fixes
+
+- `presets`, `combine` and `rules` from `@piplup/code-infra/oxlint` no longer need ESLint installed. The entry exported `createOxlintConfig`, whose module imports ESLint, so importing `@piplup/code-infra/oxlint` failed with `Cannot find package 'eslint'` in a project without it, although `eslint` is an optional peer. The presets' own code now lives apart from it too: the rule map in `rule-map.mjs`, and `finalizeConfig` in `finalize-config.mjs`.
+
 ## 2.1.0
 
 ### Features
